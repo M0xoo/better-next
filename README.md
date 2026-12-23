@@ -6,6 +6,8 @@
 
 I had a very bad experience with autoplay on YouTube: the next video was never related to the one I was watching. So I made this.
 
+![Before: YouTube autoplay queues an unrelated food video. After: Better Next queues a related one.](docs/before-after.png)
+
 | You are watching | YouTube's first suggestion | Better Next |
 |---|---|---|
 | Never Gonna Give You Up | A Christmas songs playlist | Another Rick Astley song |

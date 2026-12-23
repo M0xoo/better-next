@@ -1,5 +1,5 @@
 // Loads the extension into the installed Chrome with a throwaway profile and plays a video to its end.
-// node test/e2e.mjs <output folder> <panel|cancel|advance|refused|ai|popup|control|trace|shots> [dark]   (scenarios are independent: run them in parallel)
+// node test/e2e.mjs <output folder> <panel|cancel|advance|refused|ai|popup|control|trace|shots|before|after> [dark] [videoId]   (scenarios are independent: run them in parallel)
 import { spawn } from 'node:child_process';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { resolve, join } from 'node:path';
@@ -31,15 +31,15 @@ const send = (method, params = {}, sessionId) => new Promise((a, b) => { wait.se
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let failed = 0; const check = (n, ok, x = '') => { if (!ok) failed++; console.log(ok ? 'PASS' : 'FAIL', n, x); };
 try {
-  const ext = scenario === 'control' ? { id: 'none' } : await send('Extensions.loadUnpacked', { path: resolve(import.meta.dirname, '../better-next') });
+  const ext = ['control', 'before'].includes(scenario) ? { id: 'none' } : await send('Extensions.loadUnpacked', { path: resolve(import.meta.dirname, '../better-next') });
   console.log('extension', ext.id);
   const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
   const { sessionId: s } = await send('Target.attachToTarget', { targetId, flatten: true });
   await send('Runtime.enable', {}, s); await send('Page.enable', {}, s);
   const dark = process.argv[4] === 'dark';
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: dark ? 'dark' : 'light' }] }, s);
-  if (scenario === 'shots') { // store screenshots: 1280x800, live data, YouTube's own dark theme
-    await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false }, s);
+  if (['shots', 'before', 'after'].includes(scenario)) { // real screenshots: live data, YouTube's own dark theme
+    await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: scenario === 'shots' ? 1 : 2, mobile: false }, s);
     if (dark) await send('Network.setCookie', { name: 'PREF', value: 'f6=400', domain: '.youtube.com', path: '/', secure: true }, s);
   } else if (scenario !== 'popup' && scenario !== 'control') await send('Fetch.enable', { patterns: [{ urlPattern: '*/youtubei/v1/search*' }] }, s);
   const ev = async (e) => { const r = await send('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true, userGesture: true }, s); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description); return r.result.value; };
@@ -51,7 +51,7 @@ try {
 
   // Ending scenarios use a 19 s video and let it finish by itself: jumping to the end makes
   // YouTube refuse playback in this automated browser, with or without the extension (see `control`).
-  const START = { ai: 'UB1O30fR-EE', cancel: 'jNQXAC9IVRw', advance: 'jNQXAC9IVRw', trace: 'jNQXAC9IVRw', refused: 'jNQXAC9IVRw', shots: dark ? 'aircAruvnKk' : 'jNQXAC9IVRw' }[scenario] || '1-l_UOFi1Xw';
+  const START = { ai: 'UB1O30fR-EE', cancel: 'jNQXAC9IVRw', advance: 'jNQXAC9IVRw', trace: 'jNQXAC9IVRw', refused: 'jNQXAC9IVRw', shots: dark ? 'aircAruvnKk' : 'jNQXAC9IVRw' }[scenario] || process.argv[5] || '1-l_UOFi1Xw';
   const vid = `document.querySelector('video.html5-main-video')`;
   const info = () => ev(`(()=>{const v=${vid};return JSON.stringify({d:v?.duration,t:v?.currentTime,paused:v?.paused,ready:v?.readyState,seeking:v?.seeking,ad:!!document.querySelector('.ad-showing'),state:document.getElementById('movie_player')?.getPlayerState?.(),err:document.querySelector('.ytp-error')?.innerText,q:location.search})})()`);
   const seek = (left) => ev(`(()=>{const p=document.getElementById('movie_player');p.seekTo(p.getDuration()-${left},true);p.playVideo()})()`);
@@ -82,6 +82,18 @@ try {
       const third = prompt?.match(/^3\. "(.+)" by /m)?.[1];
       check('AI choice becomes the pick', !!third && text?.includes(third) && text.includes('STUB REASON'), JSON.stringify(text));
       await shot('ai.png');
+    }
+    if (scenario === 'before' || scenario === 'after') { // same video without and with the extension
+      if (scenario === 'after') console.log(await until(ready, 25000));
+      await until(`${noAd} && ${vid}.currentTime > 1`, 25000); await sleep(3000);
+      console.log('sidebar:', JSON.stringify(await ev(`[...document.querySelectorAll('#related yt-lockup-view-model h3')].slice(0,4).map(e=>e.innerText)`)));
+      await shot(`${scenario}-${START}-side.png`);
+      if (await ev(`${vid}.duration < 60`)) {
+        await ev(`document.getElementById('movie_player').seekTo(0,true)`);
+        const o = await until(scenario === 'after' ? overlay : `(()=>{const e=document.querySelector('.ytp-autonav-endscreen-countdown-overlay');return e?.offsetParent&&e.innerText})()`, 30000);
+        console.log('countdown:', JSON.stringify(o)); await sleep(1200); await shot(`${scenario}-${START}-end.png`);
+      }
+      throw Object.assign(new Error('done'), { done: true });
     }
     if (scenario === 'shots') {
       console.log(await until(ready, 25000));
