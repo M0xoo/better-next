@@ -1,0 +1,4 @@
+.DS_Store
+bn-profile-*
+*.pem
+*.crx

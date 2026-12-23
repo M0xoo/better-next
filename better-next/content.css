@@ -1,0 +1,49 @@
+/* Own colours: YouTube's theme variables get renamed. It marks dark mode with <html dark>. */
+#bn-panel { --bn-text: #0f0f0f; --bn-muted: #606060; --bn-surface: #f2f2f2; --bn-button: #e0e0e0; --bn-hover: #d3d3d3; --bn-on-primary: #fff; }
+html[dark] #bn-panel { --bn-text: #f1f1f1; --bn-muted: #aaa; --bn-surface: #212121; --bn-button: #3a3a3a; --bn-hover: #4a4a4a; --bn-on-primary: #0f0f0f; }
+
+#bn-panel, #bn-overlay { font-family: Roboto, Arial, sans-serif; box-sizing: border-box; }
+#bn-panel {
+  color: var(--bn-text);
+  background: var(--bn-surface);
+  border-radius: 12px; padding: 12px; margin-bottom: 16px; font-size: 14px; line-height: 20px;
+}
+#bn-panel a { color: inherit; text-decoration: none; display: block; border-radius: 8px; }
+#bn-panel p { margin: 8px 0 0; color: var(--bn-muted); }
+#bn-panel .bn-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+#bn-panel .bn-head strong { font-size: 16px; font-weight: 600; }
+#bn-panel .bn-head span, #bn-panel .bn-sub { color: var(--bn-muted); font-size: 12px; line-height: 18px; }
+#bn-panel .bn-title {
+  font-weight: 500; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+}
+#bn-panel .bn-first .bn-title { font-size: 16px; line-height: 22px; margin-top: 8px; }
+#bn-panel .bn-why { margin-top: 6px; font-size: 13px; line-height: 18px; }
+#bn-panel .bn-row { display: grid; grid-template-columns: 120px 1fr; gap: 8px; margin-top: 10px; }
+.bn-thumb { position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #0003; }
+.bn-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bn-thumb span {
+  position: absolute; right: 4px; bottom: 4px; padding: 1px 4px; border-radius: 4px;
+  background: rgba(0, 0, 0, .8); color: #fff; font-size: 12px; line-height: 16px; font-weight: 500;
+}
+.bn-actions { display: flex; gap: 8px; margin-top: 12px; }
+.bn-actions button {
+  flex: 1; height: 36px; border: 0; border-radius: 18px; cursor: pointer; font: 500 14px Roboto, Arial, sans-serif;
+}
+#bn-panel .bn-primary { background: var(--bn-text); color: var(--bn-on-primary); }
+#bn-panel .bn-quiet { background: var(--bn-button); color: inherit; }
+#bn-panel a:focus-visible, .bn-actions button:focus-visible { outline: 2px solid #3ea6ff; outline-offset: 2px; }
+
+#bn-overlay {
+  position: absolute; inset: 0; z-index: 2000; background: #0f0f0f; color: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 16px;
+}
+#bn-overlay .bn-kicker { font-size: 14px; color: #ccc; margin-bottom: 12px; }
+#bn-overlay .bn-count { color: #fff; font-weight: 600; font-variant-numeric: tabular-nums; }
+#bn-overlay .bn-thumb { width: min(320px, 45%); }
+#bn-overlay .bn-overlay-title { font-size: 18px; line-height: 24px; font-weight: 500; margin-top: 12px; max-width: 520px; }
+#bn-overlay .bn-overlay-sub { font-size: 13px; line-height: 18px; color: #ccc; margin-top: 4px; max-width: 520px; }
+#bn-overlay .bn-actions { width: 260px; }
+#bn-overlay .bn-primary { background: #fff; color: #0f0f0f; }
+#bn-overlay .bn-quiet { background: rgba(255, 255, 255, .2); color: #fff; }
+#bn-panel .bn-quiet:hover { background: var(--bn-hover); }
+#bn-panel .bn-primary:hover { opacity: .88; }
