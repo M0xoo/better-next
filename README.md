@@ -1,6 +1,7 @@
 <p align="center"><img src="better-next/icons/128.png" width="80" alt=""></p>
 <h1 align="center">Better Next for YouTube</h1>
 <p align="center">A Chrome extension that plays a next video that has something to do with the one you just watched.</p>
+<p align="center"><a href="https://chromewebstore.google.com/detail/better-next-for-youtube/innodaliiceabiddgcbngjadfdbaconn"><b>Add to Chrome</b></a></p>
 
 ![Better Next beside a video, offering the next chapter of the series](docs/panel.png)
 
@@ -26,6 +27,10 @@ I had a very bad experience with autoplay on YouTube: the next video was never r
 ![The countdown at the end of a video](docs/countdown.png)
 
 ## Install
+
+**[Install Better Next from the Chrome Web Store](https://chromewebstore.google.com/detail/better-next-for-youtube/innodaliiceabiddgcbngjadfdbaconn)**, then refresh any open YouTube tabs.
+
+### From source
 
 1. [Download this repository](https://github.com/M0xoo/better-next/archive/refs/heads/main.zip) and unzip it.
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).
